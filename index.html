@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Familjen Pehrsons Roadtrip 2026</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f5f5f5; color: #333; }
+
+        header {
+            background: linear-gradient(135deg, #1a3a5c, #2d6a9f);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        header h1 { font-size: 2rem; margin-bottom: 0.3rem; }
+        header p { opacity: 0.85; font-size: 1.1rem; }
+
+        .layout {
+            display: flex;
+            flex-direction: column;
+        }
+
+        #map {
+            width: 100%;
+            height: 55vh;
+            min-height: 400px;
+            z-index: 1;
+        }
+
+        .timeline {
+            padding: 1.5rem;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .timeline h2 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            color: #1a3a5c;
+            border-bottom: 2px solid #2d6a9f;
+            padding-bottom: 0.5rem;
+        }
+
+        .day-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            border-left: 5px solid #ccc;
+            position: relative;
+        }
+        .day-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.15); transform: translateY(-2px); }
+        .day-card.active { border-left-color: #2d6a9f; background: #f0f6ff; }
+        .day-card.driving { border-left-color: #e67e22; }
+        .day-card.alps { border-left-color: #27ae60; }
+        .day-card.beach { border-left-color: #3498db; }
+        .day-card.city { border-left-color: #8e44ad; }
+        .day-card.lake { border-left-color: #16a085; }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        .day-date {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #1a3a5c;
+        }
+        .day-tag {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .tag-drive { background: #fdebd0; color: #e67e22; }
+        .tag-alps { background: #d5f5e3; color: #27ae60; }
+        .tag-beach { background: #d6eaf8; color: #2980b9; }
+        .tag-city { background: #e8daef; color: #8e44ad; }
+        .tag-lake { background: #d1f2eb; color: #16a085; }
+        .tag-home { background: #fadbd8; color: #c0392b; }
+
+        .day-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.3rem; }
+        .day-subtitle { color: #666; font-size: 0.9rem; margin-bottom: 0.5rem; }
+
+        .day-details {
+            display: none;
+            margin-top: 0.8rem;
+            padding-top: 0.8rem;
+            border-top: 1px solid #e0e0e0;
+        }
+        .day-card.expanded .day-details { display: block; }
+
+        .detail-section { margin-bottom: 0.8rem; }
+        .detail-section h4 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #888;
+            margin-bottom: 0.3rem;
+        }
+        .detail-section p, .detail-section ul { font-size: 0.95rem; line-height: 1.6; }
+        .detail-section ul { padding-left: 1.2rem; }
+        .detail-section li { margin-bottom: 0.2rem; }
+        .detail-section a { color: #2d6a9f; }
+
+        .hotel-info {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            margin-top: 0.5rem;
+        }
+        .hotel-info .name { font-weight: 700; color: #1a3a5c; }
+        .hotel-info .price { color: #27ae60; font-weight: 600; }
+        .hotel-info .status { font-size: 0.8rem; margin-top: 0.3rem; }
+        .status-booked { color: #27ae60; }
+        .status-pending { color: #e67e22; }
+
+        .budget-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .budget-section h2 { margin-bottom: 1rem; }
+        .budget-table { width: 100%; border-collapse: collapse; }
+        .budget-table th, .budget-table td { padding: 0.5rem 0.8rem; text-align: left; border-bottom: 1px solid #eee; }
+        .budget-table th { color: #888; font-size: 0.85rem; text-transform: uppercase; }
+        .budget-table .total td { font-weight: 700; font-size: 1.1rem; border-top: 2px solid #1a3a5c; }
+        .budget-table .subtotal td { font-weight: 600; background: #f8f9fa; }
+        .amount { text-align: right; font-variant-numeric: tabular-nums; }
+
+        .legend {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            padding: 0.8rem 1.5rem;
+            background: white;
+            border-bottom: 1px solid #eee;
+            justify-content: center;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.85rem;
+        }
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .expand-hint {
+            font-size: 0.8rem;
+            color: #aaa;
+            text-align: center;
+            margin-top: -0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: #999;
+            font-size: 0.85rem;
+        }
+
+        @media (min-width: 1024px) {
+            .layout { flex-direction: row; height: calc(100vh - 100px); }
+            #map { width: 55%; height: 100%; }
+            .timeline { width: 45%; overflow-y: auto; height: 100%; padding: 1.5rem 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Roadtrip 2026: Malmö → Alperna → Rivieran → Gardasjön</h1>
+    <p>20 juni – 4 juli | 3,800 km | 14 nätter</p>
+</header>
+
+<div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#e67e22"></div> Kördag</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#27ae60"></div> Alperna</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#3498db"></div> Strand</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#8e44ad"></div> Stad</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#16a085"></div> Sjö</div>
+</div>
+
+<div class="layout">
+    <div id="map"></div>
+
+    <div class="timeline">
+        <h2>Dag för dag</h2>
+        <p class="expand-hint">Klicka på ett kort för detaljer</p>
+
+        <div class="day-card driving" data-stop="malmo-mulhouse" onclick="toggleCard(this)">
+            <div class="day-header">
+                <span class="day-date">Lördag 20 juni</span>
+                <span class="day-tag tag-drive">Kördag</span>
+            </div>
+            <div class="day-title">Malmö → Mulhouse</div>
+            <div class="day-subtitle">~1,100 km | ~10–11h inkl laddstop</div>
+            <div class="day-details">
+                <div class="detail-section">
+                    <h4>Rutt</h4>
+                    <p>Malmö → Fehmarn (färja/bro) → Hamburg → Hannover → Kassel → Frankfurt → Freiburg → Mulhouse</p>
+                </div>
+                <div class="detail-section">
+                    <h4>Tesla-laddning</h4>
+                    <ul>
+                        <li>Ladda fullt hemma innan avfärd</li>
+                        <li>3–4 Supercharger-stopp á 20–30 min</li>
+                        <li>Bra stopp: Hamburg, Kassel, Frankfurt-området</li>
+                    </ul>
+                </div>
+                <div class="detail-section">
+                    <h4>Tips</h4>
+                    <ul>
+                        <li>Starta tidigt (05–06) för att vara framme till middag</li>
+                        <li>Inga hastighetsbegränsningar på stora delar av Autobahn — kör energisnålt ~120-130 km/h för bättre räckvidd</li>
+                    </ul>
+                </div>
+                <div class="hotel-info">
+                    <div class="name">B&B Hotel Mulhouse Dornach</div>
+                    <div class="price">~1,400 kr / natt</div>
+                    <div class="status status-pending">Ej bokat — bara 130 km till Meiringen nästa dag</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="day-card alps" data-stop="meiringen" onclick="toggleCard(this)">
+            <div class="day-header">
+                <span class="day-date">Söndag 21 – Måndag 22 juni</span>
+                <span class="day-tag tag-alps">Alperna</span>
+            </div>
+            <div class="day-title">SWISSPEAK Resorts, Meiringen</div>
+            <div class="day-subtitle">2 nätter | Berner Oberland, Schweiz</div>
+            <div class="day-details">
+                <div class="detail-section">
+                    <h4>Körning från Mulhouse</h4>
+                    <p>~130 km, ca 1,5 timme via Basel → Bern → Interlaken → Meiringen</p>
+                </div>
+                <div class="detail-section">
+                    <h4>Att göra</h4>
+                    <ul>
+                        <li>Reichenbachfallen — där Sherlock Holmes "dog"</li>
+                        <li>Aareschlucht — dramatisk ravin med gångväg</li>
+                        <li>Rosenlaui glaciärravin</li>
+                        <li>Hasliberg — vandring med panoramautsikt</li>
+                        <li>Meiringen är marängens hemstad — provsmaka!</li>
+                    </ul>
+                </div>
+                <div class="detail-section">
+                    <h4>Bra att veta</h4>
+                    <ul>
+                        <li>Schweizisk vinjett krävs (40 CHF / ~450 kr)</li>
+                        <li>Mat och dryck är ~50% dyrare än i Italien</li>
+                        <li>Lägenheten har kök — handla på Coop/Migros</li>
+                    </ul>
+                </div>
+                <div class="hotel-info">
+                    <div class="name">SWISSPEAK Resorts by Pierre & Vacances Premium</div>
+                    <div>Allmendstrasse 3/24, 3860 Meiringen</div>
+                    <div class="price">7,554 kr (2 nätter) — 262 kr betalas på plats</div>
+                    <div class="status status-booked">Bokat via Hotels.com</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="day-card driving" data-stop="meiringen-pietra" onclick="toggleCard(this)">
+            <div class="day-header">
+                <span class="day-date">Tisdag 23 juni (fm)</span>
+                <span class="day-tag tag-drive">Kördag</span>
+            </div>
+            <div class="day-title">Meiringen → Pietra Ligure</div>
+            <div class="day-subtitle">~400 km | ~4,5h via Gotthard/Milano</div>
+            <div class="day-details">
+                <div class="detail-section">
+                    <h4>Rutt</h4>
+                    <p>Meiringen → Luzern → Gotthardtunneln → Lugano → Milano → Genova (A7) → Pietra Ligure (A10)</p>
+                </div>
+                <div class="detail-section">
+                    <h4>Tips</h4>
+                    <ul>
+                        <li>Checka ut tidigt, var framme till lunch</li>
+                        <li>Italienska motorvägsavgifter — ha kort redo vid bomstationerna</li>
+                        <li>Supercharger-stopp runt Milano-området</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="day-card beach" data-stop="pietra" onclick="toggleCard(this)">
+            <div class="day-header">
+                <span class="day-date">Tisdag 23 – Lördag 27 juni</span>
+                <span class="day-tag tag-beach">Strand</span>
+            </div>
+            <div class="day-title">Blu Sea Apartments, Pietra Ligure</div>
+            <div class="day-subtitle">5 nätter | Ligurien, Italien</div>
+            <div class="day-details">
+                <div class="detail-section">
+                    <h4>Om Pietra Ligure</h4>
+                    <ul>
+                        <li>Familjär kuststad med lång sandstrand och grunt vatten</li>
+                        <li>Medeltida centrum (carruggi) runt Piazza San Nicolò</li>
+                        <li>~40 restauranger, lördagsmarknad</li>
+                        <li>Egen tågstation — dagsturer utan bil</li>
+                    </ul>
+                </div>
+                <div class="detail-section">
+                    <h4>Dagsturer med tåg</h4>
+                    <ul>
+                        <li>Finale Ligure — 5 min (MTB, klättring, Finalborgo)</li>
+                        <li>Noli — kort buss (pittoresk medeltidsby)</li>
+                        <li>Savona — 20 min</li>
+                        <li>Genova — 45 min (akvarium, gamla stan)</li>
+                    </ul>
+                </div>
+                <div class="detail-section">
+                    <h4>Barnaktiviteter</h4>
+                    <ul>
+                        <li>Le Caravelle — vattenland i närheten</li>
+                        <li>Toirano-grottorna — ~10 km (spännande!)</li>
+                        <li>Strandlek, snorkling, kajakuthyrning</li>
+                        <li>Gelato-rundtur i gamla stan</li>
+                    </ul>
+                </div>
+                <div class="detail-section">
+                    <h4>Mat-tips</h4>
+                    <ul>
+                        <li>Focaccia di Recco — ostfylld focaccia</li>
+                        <li>Trofie al pesto — Liguriens paradrätt</li>
+                        <li>Fritto misto — friterad fisk/skaldjur</li>
+                        <li>Kök i lägenheten — handla på lokala marknaden</li>
+                    </ul>
+                </div>
+                <div class="hotel-info">
+                    <div class="name">Blu Sea Apartments</div>
+                    <div>Direkt vid havet, 10 min till centrum | Pool, privat strand, kök, balkong med havsutsikt</div>
+                    <div class="price">16,363 kr (5 nätter)</div>
+                    <div class="status status-booked">Bokat via Booking.com — gratis avbokning</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="day-card city" data-stop="genova" onclick="toggleCard(this)">
+            <div class="day-header">
+                <span class="day-date">Söndag 28 juni</span>
+                <span class="day-tag tag-city">Stad</span>
+            </div>
+            <div class="day-title">Genova — Akvariet & Porto Antico</div>
+            <div class="day-subtitle">1 natt | Europas största akvarium</div>
+            <div class="day-details">
+                <div class="detail-section">
+                    <h4>Körning från Pietra Ligure</h4>
+                    <p>~80 km, ca 1 timme via A10. Kör på morgonen.</p>
+                </div>
+                <div class="detail-section">
+                    <h4>Akvariet (Acquario di Genova)</h4>
+                    <ul>
+                        <li>Europas största — 70+ bassänger</li>
+                        <li>Delfiner, hajar, pingviner, maneter</li>
+                        <li>Öppet 9:00–20:00 (sista inträde 18:00)</li>
+                        <li>Biljetter: ~€28/vuxen, ~€21/barn — köp online i förväg!</li>
+                        <li>Räkna med 2–3 timmar</li>
+                    </ul>
+                </div>
+                <div class="detail-section">
+                    <h4>Mer i Porto Antico</h4>
+                    <ul>
+                        <li>La Città dei Bambini — interaktivt barnmuseum</li>
+                        <li>Biosfären — tropiskt växthus i glaskula</li>
+                        <li>Bigo — panoramahiss med utsikt</li>
+                        <li>Galata sjöfartsmuseum</li>
+                    </ul>
+                </div>
+                <div class="detail-section">
+                    <h4>Mat</h4>
+                    <ul>
+                        <li>Focaccia genovese — säljs överallt</li>
+                        <li>Pesto genovese — ursprunget!</li>
+                        <li>Farinata — kikärtsplättar</li>
+                        <li>Trofie, pansotti, corzetti — lokala pastaformer</li>
+                    </ul>
+                </div>
+                <div class="hotel-info">
+                    <div class="name">Family Hotel Balbi</div>
+                    <div>Centralt, nära Porto Antico | Historiska rum med målade tak</div>
+                    <div>Parkering: bevakat garage ~€22/dygn (personalen bokar)</div>
+                    <div class="price">1,952 kr (1 natt)</div>
+                    <div class="status status-booked">Bokat via Booking.com — gratis avbokning</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="day-card lake" data-stop="garda" onclick="toggleCard(this)">
+            <div class="day-header">
+                <span class="day-date">Måndag 29 juni – Torsdag 2 juli</span>
+                <span class="day-tag tag-lake">Gardasjön</span>
+            </div>
+            <div class="day-title">Villa Trettani, Gardasjön</div>
+            <div class="day-subtitle">3 nätter | Italiens största sjö</div>
+            <div class="day-details">
+                <div class="detail-section">
+                    <h4>Körning från Genova</h4>
+                    <p>~290 km, ca 3 timmar via A7 → A21 → A4 (Piacenza/Brescia)</p>
+                </div>
+                <div class="detail-section">
+                    <h4>Att göra vid Gardasjön</h4>
+                    <ul>
+                        <li>Gardaland — Italiens största nöjespark</li>
+                        <li>Sirmione — halvö med romerska ruiner & termalbad</li>
+                        <li>Limone sul Garda — pittoresk by med citronodlingar</li>
+                        <li>Båtturer på sjön</li>
+                        <li>Malcesine — linbana upp till Monte Baldo (2,218m)</li>
+                        <li>Badstränder längs hela kusten</li>
+                    </ul>
+                </div>
+                <div class="detail-section">
+                    <h4>Barnaktiviteter</h4>
+                    <ul>
+                        <li>Gardaland (om barnen gillar nöjesparker)</li>
+                        <li>Caneva Aquapark — vattenland</li>
+                        <li>Parco Natura Viva — safari/djurpark</li>
+                        <li>Paddleboard/kajak på sjön</li>
+                    </ul>
+                </div>
+                <div class="hotel-info">
+                    <div class="name">Villa Trettani</div>
+                    <div class="price">8,600 kr (3 nätter)</div>
+                    <div class="status status-booked">Bokat</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="day-card driving" data-stop="hemresa1" onclick="toggleCard(this)">
+            <div class="day-header">
+                <span class="day-date">Torsdag 2 juli</span>
+                <span class="day-tag tag-drive">Kördag</span>
+            </div>
+            <div class="day-title">Gardasjön → Södra Tyskland</div>
+            <div class="day-subtitle">~500–600 km | Brennerpasset → München → Nürnberg</div>
+            <div class="day-details">
+                <div class="detail-section">
+                    <h4>Rutt</h4>
+                    <p>Garda → Brennerpasset (Österrike) → Innsbruck → München → Nürnberg-området</p>
+                </div>
+                <div class="detail-section">
+                    <h4>Bra att veta</h4>
+                    <ul>
+                        <li>Brennerpasset: österrikisk vinjett behövs (digitalt, 10-dagars ~€10)</li>
+                        <li>Alternativ: via Schweiz (Gotthardtunneln) men längre</li>
+                        <li>B&B/Ibis vid Autobahn — boka spontant eller i förväg</li>
+                    </ul>
+                </div>
+                <div class="hotel-info">
+                    <div class="name">B&B Hotel / Ibis (Nürnberg/Würzburg-området)</div>
+                    <div class="price">~1,400 kr / natt</div>
+                    <div class="status status-pending">Ej bokat</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="day-card driving" data-stop="hemresa2" onclick="toggleCard(this)">
+            <div class="day-header">
+                <span class="day-date">Fredag 3 – Lördag 4 juli</span>
+                <span class="day-tag tag-home">Hemresa</span>
+            </div>
+            <div class="day-title">Tyskland → Malmö</div>
+            <div class="day-subtitle">~900–1,000 km | Hemma till 4 juli</div>
+            <div class="day-details">
+                <div class="detail-section">
+                    <h4>Alternativ</h4>
+                    <ul>
+                        <li><strong>1 dag:</strong> Kör hela vägen (~9–10h) — ambitiöst med barn</li>
+                        <li><strong>2 dagar:</strong> Stopp i Hannover/Hamburg-området, hem dag 2 — mer avslappnat</li>
+                    </ul>
+                </div>
+                <div class="detail-section">
+                    <h4>Tips</h4>
+                    <ul>
+                        <li>Fehmarnbältförbindelsen (färja/bro) — kolla avgångstider</li>
+                        <li>Sista Supercharger-stopp i norra Tyskland innan Sverige</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Budget section -->
+        <div class="budget-section">
+            <h2>Budget</h2>
+            <table class="budget-table">
+                <thead>
+                    <tr><th>Post</th><th class="amount">Kostnad</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td colspan="3" style="font-weight:700;padding-top:1rem">Boende</td></tr>
+                    <tr><td>B&B Hotel Mulhouse (1 natt)</td><td class="amount">~1,400 kr</td><td class="status-pending">Ej bokat</td></tr>
+                    <tr><td>SWISSPEAK Meiringen (2 nätter)</td><td class="amount">7,554 kr</td><td class="status-booked">Bokat</td></tr>
+                    <tr><td>Blu Sea Apartments (5 nätter)</td><td class="amount">16,363 kr</td><td class="status-booked">Bokat</td></tr>
+                    <tr><td>Family Hotel Balbi (1 natt)</td><td class="amount">1,952 kr</td><td class="status-booked">Bokat</td></tr>
+                    <tr><td>Villa Trettani, Garda (3 nätter)</td><td class="amount">8,600 kr</td><td class="status-booked">Bokat</td></tr>
+                    <tr><td>Hemresa stopp (1–2 nätter)</td><td class="amount">~1,400 kr</td><td class="status-pending">Ej bokat</td></tr>
+                    <tr class="subtotal"><td>Boende totalt</td><td class="amount">~37,270 kr</td><td></td></tr>
+
+                    <tr><td colspan="3" style="font-weight:700;padding-top:1rem">Transport</td></tr>
+                    <tr><td>Tesla-laddning (~3,800 km)</td><td class="amount">~2,300 kr</td><td></td></tr>
+                    <tr><td>Vägtullar (IT/FR/AT)</td><td class="amount">~1,300 kr</td><td></td></tr>
+                    <tr><td>Schweizisk vinjett</td><td class="amount">~450 kr</td><td></td></tr>
+                    <tr><td>Parkering</td><td class="amount">~1,500 kr</td><td></td></tr>
+                    <tr class="subtotal"><td>Transport totalt</td><td class="amount">~5,550 kr</td><td></td></tr>
+
+                    <tr><td colspan="3" style="font-weight:700;padding-top:1rem">Mat & aktiviteter</td></tr>
+                    <tr><td>Mat & dryck (14 dagar)</td><td class="amount">~14,500 kr</td><td></td></tr>
+                    <tr><td>Aktiviteter & entréer</td><td class="amount">~3,000 kr</td><td></td></tr>
+                    <tr class="subtotal"><td>Mat & aktiviteter totalt</td><td class="amount">~17,500 kr</td><td></td></tr>
+
+                    <tr class="total"><td>TOTALT</td><td class="amount">~60,500 kr</td><td></td></tr>
+                    <tr><td>Redan bokat/betalt</td><td class="amount" style="color:#27ae60">34,469 kr</td><td></td></tr>
+                    <tr><td><strong>Kvar att betala</strong></td><td class="amount" style="color:#e67e22"><strong>~26,000 kr</strong></td><td></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<footer>
+    Familjen Pehrsons roadtrip 2026 | Skapad med OpenClaw
+</footer>
+
+<script>
+    // Map setup
+    const map = L.map('map').setView([47.5, 9.0], 6);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 18
+    }).addTo(map);
+
+    // Custom icons
+    function createIcon(color, emoji) {
+        return L.divIcon({
+            className: 'custom-marker',
+            html: `<div style="background:${color};width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,0.3);border:2px solid white;">${emoji}</div>`,
+            iconSize: [32, 32],
+            iconAnchor: [16, 16],
+            popupAnchor: [0, -20]
+        });
+    }
+
+    // Stops with coordinates
+    const stops = {
+        'malmo': { lat: 55.6059, lng: 13.0007, name: 'Malmö', icon: createIcon('#c0392b', '🏠') },
+        'mulhouse': { lat: 47.7508, lng: 7.3359, name: 'B&B Hotel Mulhouse', icon: createIcon('#e67e22', '🏨'), popup: '<b>B&B Hotel Mulhouse Dornach</b><br>20 juni (1 natt)<br>~1,400 kr<br><em>Ej bokat</em>' },
+        'meiringen': { lat: 46.7275, lng: 8.1867, name: 'SWISSPEAK Meiringen', icon: createIcon('#27ae60', '🏔️'), popup: '<b>SWISSPEAK Resorts Meiringen</b><br>21–23 juni (2 nätter)<br>7,554 kr<br><em style="color:green">Bokat</em>' },
+        'pietra': { lat: 44.1481, lng: 8.2828, name: 'Blu Sea Apartments', icon: createIcon('#3498db', '🏖️'), popup: '<b>Blu Sea Apartments, Pietra Ligure</b><br>23–28 juni (5 nätter)<br>16,363 kr<br><em style="color:green">Bokat</em>' },
+        'genova': { lat: 44.4094, lng: 8.9268, name: 'Family Hotel Balbi', icon: createIcon('#8e44ad', '🐬'), popup: '<b>Family Hotel Balbi, Genova</b><br>28–29 juni (1 natt)<br>1,952 kr<br>Akvariet & Porto Antico<br><em style="color:green">Bokat</em>' },
+        'garda': { lat: 45.5766, lng: 10.7081, name: 'Villa Trettani', icon: createIcon('#16a085', '🏞️'), popup: '<b>Villa Trettani, Gardasjön</b><br>29 juni–2 juli (3 nätter)<br>8,600 kr<br><em style="color:green">Bokat</em>' },
+        'hemresa': { lat: 49.45, lng: 11.08, name: 'Hemresa-stopp', icon: createIcon('#e67e22', '🏨'), popup: '<b>Hemresa-stopp (Nürnberg-området)</b><br>2 juli (1 natt)<br>~1,400 kr<br><em>Ej bokat</em>' }
+    };
+
+    // Points of interest
+    const pois = [
+        { lat: 44.4073, lng: 8.9283, name: 'Acquario di Genova', popup: '<b>Acquario di Genova</b><br>Europas största akvarium<br>Öppet 9–20 i juni<br>Vuxen ~€28, barn ~€21' },
+        { lat: 46.7186, lng: 8.1803, name: 'Reichenbachfallen', popup: '<b>Reichenbachfallen</b><br>Sherlock Holmes berömda vattenfall' },
+        { lat: 46.7147, lng: 8.2072, name: 'Aareschlucht', popup: '<b>Aareschlucht</b><br>Spektakulär ravin med gångväg' },
+        { lat: 44.1336, lng: 8.2917, name: 'Finale Ligure', popup: '<b>Finale Ligure</b><br>5 min med tåg från Pietra Ligure<br>MTB, klättring, Finalborgo' },
+        { lat: 44.2047, lng: 8.2011, name: 'Toirano-grottorna', popup: '<b>Toirano-grottorna</b><br>Stalaktiter & forntida björnben<br>Spännande för barnen!' },
+        { lat: 45.4889, lng: 10.6057, name: 'Gardaland', popup: '<b>Gardaland</b><br>Italiens största nöjespark' },
+        { lat: 45.4958, lng: 10.6063, name: 'Sirmione', popup: '<b>Sirmione</b><br>Halvö med romerska ruiner & termalbad' },
+    ];
+
+    // Add markers
+    const markers = {};
+    Object.entries(stops).forEach(([key, stop]) => {
+        const marker = L.marker([stop.lat, stop.lng], { icon: stop.icon }).addTo(map);
+        if (stop.popup) marker.bindPopup(stop.popup);
+        markers[key] = marker;
+    });
+
+    // POI markers (smaller, grey)
+    const poiIcon = L.divIcon({
+        className: 'poi-marker',
+        html: '<div style="background:#95a5a6;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;box-shadow:0 1px 4px rgba(0,0,0,0.3);border:2px solid white;color:white;">i</div>',
+        iconSize: [20, 20],
+        iconAnchor: [10, 10],
+        popupAnchor: [0, -12]
+    });
+
+    pois.forEach(poi => {
+        L.marker([poi.lat, poi.lng], { icon: poiIcon }).addTo(map).bindPopup(poi.popup);
+    });
+
+    // Route line
+    const routeCoords = [
+        [55.6059, 13.0007],   // Malmö
+        [53.5511, 9.9937],    // Hamburg
+        [50.1109, 8.6821],    // Frankfurt
+        [47.9990, 7.8421],    // Freiburg
+        [47.7508, 7.3359],    // Mulhouse
+        [46.9480, 7.4474],    // Bern
+        [46.7275, 8.1867],    // Meiringen
+        [47.0502, 8.3093],    // Luzern
+        [46.0037, 8.9511],    // Lugano
+        [45.4642, 9.1900],    // Milano
+        [44.4094, 8.9268],    // Genova
+        [44.1481, 8.2828],    // Pietra Ligure
+        [44.4094, 8.9268],    // Genova (tillbaka)
+        [45.0703, 9.8528],    // Piacenza
+        [45.5766, 10.7081],   // Garda
+        [47.2692, 11.4041],   // Innsbruck
+        [48.1351, 11.5820],   // München
+        [49.4521, 11.0767],   // Nürnberg
+        [52.3759, 9.7320],    // Hannover
+        [53.5511, 9.9937],    // Hamburg
+        [55.6059, 13.0007],   // Malmö
+    ];
+
+    L.polyline(routeCoords, {
+        color: '#2d6a9f',
+        weight: 3,
+        opacity: 0.6,
+        dashArray: '8, 8'
+    }).addTo(map);
+
+    // Card interaction
+    function toggleCard(el) {
+        const wasExpanded = el.classList.contains('expanded');
+        document.querySelectorAll('.day-card').forEach(c => c.classList.remove('expanded', 'active'));
+
+        if (!wasExpanded) {
+            el.classList.add('expanded', 'active');
+            const stopKey = el.dataset.stop;
+
+            // Map to marker key
+            const markerMap = {
+                'malmo-mulhouse': 'mulhouse',
+                'meiringen': 'meiringen',
+                'meiringen-pietra': 'pietra',
+                'pietra': 'pietra',
+                'genova': 'genova',
+                'garda': 'garda',
+                'hemresa1': 'hemresa',
+                'hemresa2': 'malmo'
+            };
+
+            const key = markerMap[stopKey] || stopKey;
+            if (markers[key]) {
+                map.flyTo([stops[key].lat, stops[key].lng], key === 'malmo' ? 6 : 11, { duration: 1 });
+                if (stops[key].popup) markers[key].openPopup();
+            }
+        }
+    }
+
+    // Fit map to show all stops
+    const allCoords = Object.values(stops).map(s => [s.lat, s.lng]);
+    map.fitBounds(allCoords, { padding: [30, 30] });
+</script>
+
+</body>
+</html>
