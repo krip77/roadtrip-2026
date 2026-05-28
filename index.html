@@ -407,6 +407,45 @@
             </div>
         </div>
 
+        <div class="day-card driving" data-stop="parmesan" onclick="toggleCard(this)">
+            <div class="day-header">
+                <span class="day-date">Måndag 29 juni (på vägen)</span>
+                <span class="day-tag tag-drive" style="background:#fff3cd;color:#856404;">Matupplevelse</span>
+            </div>
+            <div class="day-title">Parmesan-stopp: Caseificio 4 Madonne</div>
+            <div class="day-subtitle">Guidad tur + provsmaka + handla | Modena-området</div>
+            <div class="day-details">
+                <div class="detail-section">
+                    <h4>Om besöket</h4>
+                    <ul>
+                        <li>Se hur Parmigiano Reggiano tillverkas — från mjölk till osthjul</li>
+                        <li>Guidad tur ~1 timme med provsmak</li>
+                        <li>Fabriksbutik med priser ~€10–14/kg (hälften av butikspris!)</li>
+                        <li>Köp vakuumförpackad ost att ta hem — hälften av svenska priset</li>
+                    </ul>
+                </div>
+                <div class="detail-section">
+                    <h4>Praktiskt</h4>
+                    <ul>
+                        <li><strong>Adress:</strong> Strada Lesignana 130, Modena</li>
+                        <li><strong>Pris:</strong> €22/vuxen, barn 3–10 år rabatt (€12), under 3 gratis</li>
+                        <li><strong>Boka i förväg:</strong> <a href="https://www.caseificio4madonne.it/en/guided-tours/our-guided-tours" target="_blank">caseificio4madonne.it</a></li>
+                        <li>Ligger ~30 min avstickare från rutten Genova → Garda</li>
+                        <li>Parkering på plats</li>
+                    </ul>
+                </div>
+                <div class="detail-section">
+                    <h4>Tips</h4>
+                    <ul>
+                        <li>Köp 24 eller 36 månaders lagrad — bäst pris/kvalitet</li>
+                        <li>Fråga efter "punta" (spetsen) — ofta billigare och smakrikast</li>
+                        <li>1–2 kg vakuumförpackat håller sig i veckor</li>
+                        <li>Förvara i Teslans bagageutrymme (inte i solen!)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
         <div class="day-card lake" data-stop="garda" onclick="toggleCard(this)">
             <div class="day-header">
                 <span class="day-date">Måndag 29 juni – Torsdag 2 juli</span>
@@ -416,8 +455,8 @@
             <div class="day-subtitle">3 nätter | Italiens största sjö</div>
             <div class="day-details">
                 <div class="detail-section">
-                    <h4>Körning från Genova</h4>
-                    <p>~290 km, ca 3 timmar via A7 → A21 → A4 (Piacenza/Brescia)</p>
+                    <h4>Körning från Genova (via parmesan-stopp)</h4>
+                    <p>~320 km, ca 3,5 timmar via A7 → A1 (Modena) → A22 (Garda). Inkl parmesan-stopp ~4,5h totalt.</p>
                 </div>
                 <div class="detail-section">
                     <h4>Att göra vid Gardasjön</h4>
@@ -570,6 +609,7 @@
         'pietra': { lat: 44.1481, lng: 8.2828, name: 'Blu Sea Apartments', icon: createIcon('#3498db', '🏖️'), popup: '<b>Blu Sea Apartments, Pietra Ligure</b><br>23–28 juni (5 nätter)<br>16,363 kr<br><em style="color:green">Bokat</em>' },
         'genova': { lat: 44.4094, lng: 8.9268, name: 'Family Hotel Balbi', icon: createIcon('#8e44ad', '🐬'), popup: '<b>Family Hotel Balbi, Genova</b><br>28–29 juni (1 natt)<br>1,952 kr<br>Akvariet & Porto Antico<br><em style="color:green">Bokat</em>' },
         'garda': { lat: 45.5766, lng: 10.7081, name: 'Villa Trettani', icon: createIcon('#16a085', '🏞️'), popup: '<b>Villa Trettani, Gardasjön</b><br>29 juni–2 juli (3 nätter)<br>8,600 kr<br><em style="color:green">Bokat</em>' },
+        'parmesan': { lat: 44.6547, lng: 10.8817, name: 'Caseificio 4 Madonne', icon: createIcon('#f39c12', '🧀'), popup: '<b>Caseificio 4 Madonne</b><br>Guidad tur + Parmigiano Reggiano<br>€22/vuxen, barn rabatt<br>29 juni (på vägen till Garda)' },
         'hemresa': { lat: 49.45, lng: 11.08, name: 'Hemresa-stopp', icon: createIcon('#e67e22', '🏨'), popup: '<b>Hemresa-stopp (Nürnberg-området)</b><br>2 juli (1 natt)<br>~1,400 kr<br><em>Ej bokat</em>' }
     };
 
@@ -582,6 +622,7 @@
         { lat: 44.2047, lng: 8.2011, name: 'Toirano-grottorna', popup: '<b>Toirano-grottorna</b><br>Stalaktiter & forntida björnben<br>Spännande för barnen!' },
         { lat: 45.4889, lng: 10.6057, name: 'Gardaland', popup: '<b>Gardaland</b><br>Italiens största nöjespark' },
         { lat: 45.4958, lng: 10.6063, name: 'Sirmione', popup: '<b>Sirmione</b><br>Halvö med romerska ruiner & termalbad' },
+        { lat: 44.6547, lng: 10.8817, name: 'Caseificio 4 Madonne', popup: '<b>Caseificio 4 Madonne</b><br>Guidad tur + provsmak av Parmigiano Reggiano<br>€22/vuxen, barn rabatt<br>Strada Lesignana 130, Modena<br><a href="https://www.caseificio4madonne.it/en/guided-tours/" target="_blank">Boka tur</a>' },
     ];
 
     // Add markers
@@ -621,6 +662,7 @@
         [44.1481, 8.2828],    // Pietra Ligure
         [44.4094, 8.9268],    // Genova (tillbaka)
         [45.0703, 9.8528],    // Piacenza
+        [44.6547, 10.8817],   // Modena (parmesan-stopp)
         [45.5766, 10.7081],   // Garda
         [47.2692, 11.4041],   // Innsbruck
         [48.1351, 11.5820],   // München
@@ -651,6 +693,7 @@
                 'malmo-mulhouse': 'mulhouse',
                 'meiringen': 'meiringen',
                 'meiringen-pietra': 'pietra',
+                'parmesan': 'parmesan',
                 'pietra': 'pietra',
                 'genova': 'genova',
                 'garda': 'garda',
